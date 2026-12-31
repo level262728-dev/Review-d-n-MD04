@@ -47,6 +47,7 @@ public class BookMapper {
                 .quantity(book.getQuantity())
                 .coverUrl(coverUrl)
                 .createdAt(book.getCreatedAt())
+                .updatedAt(book.getUpdatedAt())
                 .build();
     }
 }

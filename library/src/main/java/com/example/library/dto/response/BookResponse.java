@@ -26,4 +26,5 @@ public class BookResponse {
     private Integer quantity;
     private String coverUrl;
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

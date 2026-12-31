@@ -1,0 +1,1035 @@
+{
+  "info": {
+    "_postman_id": "7204a083-9ce1-496e-b009-8fd2b8dd8858",
+    "name": "LibraryAPI - 20+ Test Case new",
+    "description": "Bộ test case hoàn chỉnh kết hợp 20 test case của bạn và 100% test case trong postman-test-cases.json của thầy (schema Postman Collection v2.1).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60487069",
+    "_collection_link": "https://go.postman.co/collection/60487069-7204a083-9ce1-496e-b009-8fd2b8dd8858?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "A. Luồng chính theo bookId",
+      "item": [
+        {
+          "name": "TC01 - Thêm sách hợp lệ (201) [Thầy TC06]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response has id and saves bookId', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData.id).to.not.be.null;",
+                  "    pm.collectionVariables.set('bookId', jsonData.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Clean Code\",\n  \"author\": \"Robert C. Martin\",\n  \"isbn\": \"9780132350884\",\n  \"publisher\": \"Prentice Hall\",\n  \"publishYear\": 2008,\n  \"price\": 450000,\n  \"quantity\": 12\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            },
+            "description": "Thêm sách hợp lệ, trả về 201 Created và tự lưu id vào biến bookId."
+          },
+          "response": []
+        },
+        {
+          "name": "TC02 - Xem chi tiết sách tồn tại (200) [Thầy TC04]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Book matches created bookId', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(String(jsonData.id)).to.eql(String(pm.collectionVariables.get('bookId')));",
+                  "    pm.expect(jsonData.isbn).to.eql('9780132350884');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            },
+            "description": "Xem chi tiết sách vừa tạo theo bookId."
+          },
+          "response": []
+        },
+        {
+          "name": "TC03 - Sửa sách hợp lệ (200) [Thầy TC11]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Updated fields match and updatedAt exists', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.title).to.eql('Clean Code (Bản cập nhật)');",
+                  "    pm.expect(jsonData.price).to.eql(470000);",
+                  "    pm.expect(jsonData.quantity).to.eql(10);",
+                  "    pm.expect(jsonData).to.have.property('updatedAt');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Clean Code (Bản cập nhật)\",\n  \"author\": \"Robert C. Martin\",\n  \"isbn\": \"9780132350884\",\n  \"publisher\": \"Prentice Hall\",\n  \"publishYear\": 2008,\n  \"price\": 470000,\n  \"quantity\": 10\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            },
+            "description": "Sửa sách hợp lệ giữ nguyên ISBN của chính nó."
+          },
+          "response": []
+        },
+        {
+          "name": "TC04 - Upload ảnh bìa hợp lệ (200) [Thầy TC15]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('coverUrl is not empty', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.coverUrl).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "description": "Chọn ảnh .jpg <= 2MB trong Postman",
+                  "src": "sample-cover.jpg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}",
+                "cover"
+              ]
+            },
+            "description": "Upload ảnh bìa JPG dưới 2MB, đổi tên UUID."
+          },
+          "response": []
+        },
+        {
+          "name": "TC05 - Xem ảnh bìa sau khi upload (200) [Mở rộng]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Content-Type is image/jpeg or image/png', function () {",
+                  "    const ct = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(ct).to.match(/^image\\/(jpeg|png)/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}",
+                "cover"
+              ]
+            },
+            "description": "Xem ảnh bìa, Content-Type là image/jpeg hoặc image/png."
+          },
+          "response": []
+        },
+        {
+          "name": "TC06 - Upload ảnh bìa, ghi đè ảnh cũ (200) ［Mở rộng］",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('coverUrl is not empty', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.coverUrl).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "description": "Chọn ảnh .jpg <= 2MB trong Postman",
+                  "src": "sample-cover.jpg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}",
+                "cover"
+              ]
+            },
+            "description": "Upload ảnh bìa JPG dưới 2MB, đổi tên UUID."
+          },
+          "response": []
+        },
+        {
+          "name": "TC07 - Xem ảnh bìa(200) [Thầy TC19]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Content-Type is image/jpeg or image/png', function () {",
+                  "    const ct = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(ct).to.match(/^image\\/(jpeg|png)/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}",
+                "cover"
+              ]
+            },
+            "description": "Xem ảnh bìa, Content-Type là image/jpeg hoặc image/png."
+          },
+          "response": []
+        },
+        {
+          "name": "TC08 - Xóa sách (xóa cả ảnh bìa nếu có) (204) [Thầy TC13]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            },
+            "description": "Xóa sách và xóa file ảnh bìa liên quan."
+          },
+          "response": []
+        },
+        {
+          "name": "TC09 - Xóa lại sách vừa xóa (404) [Thầy TC14]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Error response has message', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            },
+            "description": "Xóa lại sách đã xóa phải trả về 404 kèm message không tìm thấy."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "B. Danh sách, tìm kiếm và phân trang",
+      "item": [
+        {
+          "name": "TC10 - Lấy danh sách sách (200) [Thầy TC01]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has content and totalElements', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('content');",
+                  "    pm.expect(jsonData).to.have.property('totalElements');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            },
+            "description": "Lấy danh sách sách mặc định."
+          },
+          "response": []
+        },
+        {
+          "name": "TC11 - Tìm kiếm theo từ khóa java (200) [Thầy TC02]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('All items contain keyword java in title or author', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    const items = jsonData.content || [];",
+                  "    items.forEach(item => {",
+                  "        const matchTitle = (item.title || '').toLowerCase().includes('java');",
+                  "        const matchAuthor = (item.author || '').toLowerCase().includes('java');",
+                  "        pm.expect(matchTitle || matchAuthor).to.be.true;",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books?keyword=java",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "java"
+                }
+              ]
+            },
+            "description": "Tìm kiếm sách có từ java trong tên hoặc tác giả."
+          },
+          "response": []
+        },
+        {
+          "name": "TC12 - Phân trang page=0 size=3 (200) [Thầy TC03]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('content has at most 3 items', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.content.length).to.be.at.most(3);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books?page=0&size=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "3"
+                }
+              ]
+            },
+            "description": "Phân trang với size=3, content có tối đa 3 phần tử."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "C. Validation DTO và trùng ISBN",
+      "item": [
+        {
+          "name": "TC13 - Thêm sách thiếu tên (400) [Thầy TC07]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('errors contains title field', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.include('title');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"author\": \"Robert C. Martin\",\n  \"price\": 450000,\n  \"quantity\": 12\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            },
+            "description": "Thiếu title trả về 400, errors chứa field title."
+          },
+          "response": []
+        },
+        {
+          "name": "TC14 - Thêm sách giá âm (400) [Thầy TC08]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('errors contains price field', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.include('price');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sách thử\",\n  \"author\": \"Tác giả thử\",\n  \"price\": -1,\n  \"quantity\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            },
+            "description": "Giá âm trả về 400, errors chứa field price."
+          },
+          "response": []
+        },
+        {
+          "name": "TC15 - Thêm sách ISBN sai định dạng (400) [Thầy TC09]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('errors contains isbn field', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.include('isbn');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sách thử\",\n  \"author\": \"Tác giả thử\",\n  \"isbn\": \"abc\",\n  \"price\": 100000,\n  \"quantity\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            },
+            "description": "ISBN sai định dạng trả về 400, errors chứa field isbn."
+          },
+          "response": []
+        },
+        {
+          "name": "TC16 - Thêm sách trùng ISBN (409) [Thầy TC10]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bản sao Clean Code\",\n  \"author\": \"Robert C. Martin\",\n  \"isbn\": \"9780132350884\",\n  \"price\": 450000,\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            },
+            "description": "Thêm sách trùng ISBN đã tồn tại trả về 409."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "D. Lỗi 404 và lỗi Upload file",
+      "item": [
+        {
+          "name": "TC17 - Xem sách không tồn tại (404) [Thầy TC05]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "9999"
+              ]
+            },
+            "description": "Xem sách không tồn tại trả về 404."
+          },
+          "response": []
+        },
+        {
+          "name": "TC18 - Sửa sách không tồn tại (404) [Thầy TC12]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sách thử\",\n  \"author\": \"Tác giả thử\",\n  \"price\": 100000,\n  \"quantity\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "9999"
+              ]
+            },
+            "description": "Sửa sách không tồn tại trả về 404."
+          },
+          "response": []
+        },
+        {
+          "name": "TC19 - Xem ảnh bìa khi chưa có ảnh (404) [Thầy TC20]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/2/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "2",
+                "cover"
+              ]
+            },
+            "description": "Sách id=2 chưa có ảnh bìa trả về 404."
+          },
+          "response": []
+        },
+        {
+          "name": "TC20 - Upload file rỗng (400) [Mở rộng]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "description": "Chọn file 0 byte (empty.jpg) trong Postman",
+                  "src": "empty.jpg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/1/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "1",
+                "cover"
+              ]
+            },
+            "description": "Upload file rỗng 0 byte trả về 400."
+          },
+          "response": []
+        },
+        {
+          "name": "TC21 - Upload file PDF (400) [Thầy TC16]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "description": "Chọn file .pdf (hoặc file không phải JPG/PNG)",
+                  "src": "sample.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/1/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "1",
+                "cover"
+              ]
+            },
+            "description": "Chỉ chấp nhận JPG hoặc PNG, sai định dạng trả về 400."
+          },
+          "response": []
+        },
+        {
+          "name": "TC22 - Upload file vượt 2MB (413) [Thầy TC17]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 413', function () {",
+                  "    pm.response.to.have.status(413);",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "description": "Chọn ảnh .jpg lớn hơn 2MB",
+                  "src": "large-over-2mb.jpg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/1/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "1",
+                "cover"
+              ]
+            },
+            "description": "Upload file vượt quá 2MB trả về 413."
+          },
+          "response": []
+        },
+        {
+          "name": "TC23 - Upload cho sách không tồn tại (404) [Thầy TC18]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Response has message', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "description": "Chọn ảnh .jpg hợp lệ",
+                  "src": "sample-cover.jpg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/books/9999/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "9999",
+                "cover"
+              ]
+            },
+            "description": "Upload ảnh cho sách không tồn tại trả về 404."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "bookId",
+      "value": ""
+    }
+  ]
+}

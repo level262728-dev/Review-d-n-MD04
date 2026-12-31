@@ -30,7 +30,7 @@ public class BookRequest {
     @Size(max = 100, message = "Tác giả tối đa 100 ký tự")
     private String author;
 
-    @Pattern(regexp = "^(\\d{10}|\\d{13})$", message = "ISBN phải gồm 10 hoặc 13 chữ số")
+    @Pattern(regexp = "^$|(\\d{10}|\\d{13})$", message = "ISBN phải gồm 10 hoặc 13 chữ số")
     private String isbn;
 
     @Size(max = 100, message = "Nhà xuất bản tối đa 100 ký tự")

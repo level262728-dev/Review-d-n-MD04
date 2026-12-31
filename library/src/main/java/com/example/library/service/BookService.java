@@ -2,109 +2,24 @@ package com.example.library.service;
 
 import com.example.library.dto.request.BookRequest;
 import com.example.library.dto.response.BookResponse;
-import com.example.library.entity.Book;
-import com.example.library.exception.DuplicateResourceException;
-import com.example.library.exception.ResourceNotFoundException;
-import com.example.library.mapper.BookMapper;
-import com.example.library.repository.BookRepository;
-import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
+public interface BookService {
 
-@Service
-@RequiredArgsConstructor
-@Transactional(readOnly = true)
-public class BookService {
+    Page<BookResponse> searchBooks(String keyword, Pageable pageable);
 
-    private final BookRepository bookRepository;
-    private final BookMapper bookMapper;
-    private final FileStorageService fileStorageService;
+    BookResponse getBookById(Long id);
 
-    public Page<BookResponse> searchBooks(String keyword, Pageable pageable) {
-        String normalizedKeyword = (keyword == null) ? null : keyword.trim();
-        return bookRepository.searchBooks(normalizedKeyword, pageable)
-                .map(bookMapper::toResponse);
-    }
+    BookResponse createBook(BookRequest request);
 
-    public BookResponse getBookById(Long id) {
-        Book book = findBookEntityById(id);
-        return bookMapper.toResponse(book);
-    }
+    BookResponse updateBook(Long id, BookRequest request);
 
-    @Transactional
-    public BookResponse createBook(BookRequest request) {
-        String normalizedIsbn = normalizeIsbn(request.getIsbn());
-        request.setIsbn(normalizedIsbn);
+    void deleteBook(Long id);
 
-        if (normalizedIsbn != null && bookRepository.existsByIsbn(normalizedIsbn)) {
-            throw new DuplicateResourceException("ISBN đã tồn tại: " + normalizedIsbn);
-        }
+    BookResponse uploadCoverImage(Long bookId, MultipartFile file);
 
-        Book book = bookMapper.toEntity(request);
-        Book savedBook = bookRepository.save(book);
-        return bookMapper.toResponse(savedBook);
-    }
-
-    @Transactional
-    public BookResponse updateBook(Long id, BookRequest request) {
-        Book existingBook = findBookEntityById(id);
-
-        String normalizedIsbn = normalizeIsbn(request.getIsbn());
-        request.setIsbn(normalizedIsbn);
-
-        if (normalizedIsbn != null && bookRepository.existsByIsbnAndIdNot(normalizedIsbn, id)) {
-            throw new DuplicateResourceException("ISBN đã tồn tại ở sách khác: " + normalizedIsbn);
-        }
-
-        bookMapper.updateEntity(existingBook, request);
-        Book updatedBook = bookRepository.save(existingBook);
-        return bookMapper.toResponse(updatedBook);
-    }
-
-    @Transactional
-    public void deleteBook(Long id) {
-        Book existingBook = findBookEntityById(id);
-        bookRepository.delete(existingBook);
-    }
-
-    public Book findBookEntityById(Long id) {
-        return bookRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sách với id: " + id));
-    }
-
-    private String normalizeIsbn(String isbn) {
-        if (isbn == null) {
-            return null;
-        }
-        String trimmed = isbn.trim();
-        return trimmed.isEmpty() ? null : trimmed;
-    }
-    @Transactional
-    public BookResponse uploadCoverImage(Long bookId, MultipartFile file) {
-        Book book = findBookEntityById(bookId);
-        String oldFilename = book.getCoverImage();
-
-        String storedFilename = fileStorageService.storeCoverImage(file);
-        book.setCoverImage(storedFilename);
-        Book savedBook = bookRepository.save(book);
-
-        if (oldFilename != null && !oldFilename.isBlank() && !oldFilename.equals(storedFilename)) {
-            fileStorageService.deleteQuietly(oldFilename);
-        }
-
-        return bookMapper.toResponse(savedBook);
-    }
-
-    public Resource getCoverImage(Long bookId) {
-        Book book = findBookEntityById(bookId);
-        if (book.getCoverImage() == null || book.getCoverImage().isBlank()) {
-            throw new ResourceNotFoundException("Sách chưa có ảnh bìa với id: " + bookId);
-        }
-        return fileStorageService.loadAsResource(book.getCoverImage());
-    }
+    Resource getCoverImage(Long bookId);
 }
